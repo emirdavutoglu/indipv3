@@ -1,0 +1,11 @@
+
+POST http://localhost:8080/api/urunler
+Content-Type: application/json
+
+{
+  "name": "Kablosuz Mouse",
+  "price": 0,
+  "category": "Elektronik",
+  "stock": 10,
+  "imageUrl": ""
+}

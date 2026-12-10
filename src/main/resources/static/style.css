@@ -1,0 +1,437 @@
+/* =====================================
+   INDIP - PREMIUM OCEAN BLUE DESIGN
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --navy: #142D42;
+    --blue: #315F7D;
+    --light-blue: #DCE7EA;
+    --background: #F5F8FC;
+    --coral: #E85D5D;
+    --dark: #263746;
+    --gray: #718096;
+    --white: #FFFFFF;
+    --border: #E5EBF2;
+}
+
+body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--background);
+    color: var(--dark);
+}
+
+/* =====================================
+   ÜST MENÜ
+===================================== */
+
+.header {
+    width: 100%;
+    min-height: 82px;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 6%;
+    gap: 30px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    color: var(--navy);
+    font-size: 32px;
+    font-weight: 800;
+    text-decoration: none;
+    letter-spacing: -2px;
+}
+
+.logo span {
+    color: var(--coral);
+}
+
+.search {
+    width: 40%;
+    padding: 15px 20px;
+    border: 1px solid #DCE5ED;
+    border-radius: 12px;
+    background: #F8FAFC;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.search:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #315F7D18;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 27px;
+}
+
+.header-actions a {
+    color: var(--navy);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.header-actions a:hover {
+    color: var(--blue);
+}
+
+/* =====================================
+   ANA SAYFA
+===================================== */
+
+main {
+    padding: 35px 6%;
+}
+
+/* =====================================
+   KARŞILAMA ALANI
+===================================== */
+
+.hero {
+    min-height: 350px;
+    background: linear-gradient(120deg, #142D42, #315F7D);
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    padding: 55px 7%;
+    overflow: hidden;
+}
+
+.hero-content {
+    max-width: 600px;
+}
+
+.hero-tag {
+    display: inline-block;
+    color: var(--coral);
+    background: var(--white);
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    color: var(--white);
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -2px;
+}
+
+.hero h1 span {
+    color: #B9D5E8;
+}
+
+.hero p {
+    color: #E4EDF4;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 18px 0 25px;
+}
+
+.hero-button {
+    display: inline-block;
+    background: var(--coral);
+    color: var(--white);
+    text-decoration: none;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.hero-button:hover {
+    background: #D74750;
+    transform: translateY(-2px);
+}
+
+/* =====================================
+   ANA SAYFA BÖLÜMLERİ
+===================================== */
+
+.home-section {
+    margin-top: 45px;
+}
+
+.home-section h2 {
+    color: var(--navy);
+    font-size: 23px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.home-section p {
+    color: var(--gray);
+    font-size: 14px;
+}
+
+/* =====================================
+   KATEGORİLER
+===================================== */
+
+.categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+
+.categories a {
+    text-decoration: none;
+    color: var(--navy);
+    background: var(--white);
+    padding: 15px 23px;
+    border-radius: 11px;
+    font-weight: 700;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    transition: 0.2s;
+}
+
+.categories a:hover {
+    background: var(--light-blue);
+    border-color: var(--blue);
+    transform: translateY(-3px);
+}
+
+/* =====================================
+   SANA ÖZEL ALANI
+===================================== */
+
+.special-section {
+    background: #EAF2F8;
+    border: 1px solid #D9E6F0;
+    border-radius: 18px;
+    padding: 30px;
+}
+
+/* =====================================
+   ÜRÜN LİSTESİ
+===================================== */
+
+#urunler {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px;
+    align-items: start;
+}
+
+/* =====================================
+   ÜRÜN KARTLARI
+===================================== */
+
+.product-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 22px;
+    min-width: 0;
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(20, 45, 66, 0.09);
+}
+
+.product-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 18px;
+}
+
+.product-card h3 {
+    color: var(--navy);
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 6px;
+}
+
+.product-card > p {
+    color: var(--gray);
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.product-card > p:nth-of-type(2) {
+    color: var(--coral);
+    font-size: 19px;
+    font-weight: 800;
+    margin: 14px 0;
+}
+
+/* =====================================
+   MAĞAZA TEKLİFLERİ
+===================================== */
+
+.product-card h4 {
+    color: var(--navy);
+    font-size: 14px;
+    margin: 16px 0 10px;
+}
+
+.offer-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-top: 1px solid var(--border);
+}
+
+.offer-item p {
+    color: var(--dark);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.offer-item a {
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.offer-item a:hover {
+    color: var(--coral);
+}
+
+/* =====================================
+   ÜRÜN DETAY BAĞLANTISI
+===================================== */
+
+.product-detail-link {
+    display: block;
+    text-align: center;
+    margin-top: 17px;
+    padding: 12px;
+    background: #EAF2F8;
+    color: var(--navy);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.product-detail-link:hover {
+    background: var(--navy);
+    color: var(--white);
+}
+
+/* =====================================
+   ALT BİLGİ
+===================================== */
+
+.footer {
+    margin-top: 60px;
+    padding: 30px 6%;
+    background: var(--white);
+    text-align: center;
+    color: var(--gray);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+}
+
+/* =====================================
+   MOBİL UYUMLULUK
+===================================== */
+
+@media (max-width: 768px) {
+
+    .header {
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 18px 5%;
+    }
+
+    .logo {
+        font-size: 29px;
+    }
+
+    .search {
+        width: 100%;
+        order: 3;
+    }
+
+    .header-actions {
+        gap: 15px;
+    }
+
+    .header-actions a {
+        font-size: 12px;
+    }
+
+    main {
+        padding: 22px 5%;
+    }
+
+    .hero {
+        min-height: 300px;
+        padding: 35px 25px;
+        border-radius: 18px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .hero p {
+        font-size: 13px;
+    }
+
+    .home-section {
+        margin-top: 35px;
+    }
+
+    .home-section h2 {
+        font-size: 20px;
+    }
+
+    .categories {
+        gap: 9px;
+    }
+
+    .categories a {
+        padding: 12px 15px;
+        font-size: 12px;
+    }
+
+    .special-section {
+        padding: 23px;
+    }
+
+    #urunler {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .product-card {
+        padding: 18px;
+    }
+
+}

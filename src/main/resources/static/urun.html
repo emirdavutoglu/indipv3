@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürün Detayı | İndip</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --navy: #142D42;
+            --blue: #315F7D;
+            --light: #EAF2F8;
+            --bg: #F5F8FC;
+            --coral: #E85D5D;
+            --gray: #718096;
+            --border: #E5EBF2;
+            --green: #159957;
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: var(--bg);
+            color: var(--navy);
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button, input, select { font-family: inherit; }
+
+        header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 29px;
+            font-weight: 800;
+            color: var(--navy);
+            letter-spacing: -1px;
+        }
+
+        .logo span { color: var(--coral); }
+
+        .back-link {
+            color: var(--blue);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .product-card, .section-box {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 5px 25px rgba(30,70,120,.04);
+        }
+
+        .product-card {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 270px;
+            object-fit: contain;
+            border-radius: 13px;
+            background: #F8FAFC;
+            padding: 15px;
+        }
+
+        .category {
+            display: inline-block;
+            color: var(--blue);
+            background: var(--light);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 13px;
+        }
+
+        .product-info h1 {
+            font-size: 27px;
+            line-height: 1.4;
+            margin-bottom: 13px;
+        }
+
+        .product-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .product-price {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-top: 20px;
+        }
+
+        .price-caption {
+            color: var(--gray);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .section-box {
+            padding: 26px;
+            margin-top: 25px;
+        }
+
+        .section-box h2 {
+            font-size: 20px;
+            margin-bottom: 7px;
+        }
+
+        .section-subtitle {
+            color: #8292A7;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .offer-list, .alarm-list {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .offer-item {
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .offer-store { font-weight: 800; font-size: 15px; }
+        .offer-url {
+            color: #8292A7;
+            font-size: 12px;
+            margin-top: 5px;
+            word-break: break-all;
+        }
+
+        .offer-status {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 9px;
+            border-radius: 20px;
+        }
+
+        .status-success {
+            color: var(--green);
+            background: #E7F8EF;
+        }
+
+        .status-blocked, .status-failed {
+            color: #C94D4D;
+            background: #FFF0F0;
+        }
+
+        .status-unknown {
+            color: #946B17;
+            background: #FFF7E5;
+        }
+
+        .offer-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .offer-price {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--blue);
+        }
+
+        .buy-button {
+            display: inline-block;
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .buy-button:hover { background: var(--navy); }
+
+        .alarm-form {
+            background: #F5F9FF;
+            border: 1px solid #E1EDFC;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 14px;
+            width: 100%;
+        }
+
+        .alarm-form-title {
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .alarm-inputs {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .alarm-inputs input {
+            flex: 1;
+            min-width: 150px;
+            padding: 11px;
+            border: 1px solid #DCE5F0;
+            border-radius: 8px;
+            outline: none;
+            background: white;
+        }
+
+        .alarm-inputs input:focus { border-color: var(--blue); }
+
+        .alarm-create-button {
+            background: var(--coral);
+            color: white;
+            border: none;
+            padding: 11px 17px;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .alarm-message {
+            font-size: 12px;
+            margin-top: 9px;
+            font-weight: 700;
+        }
+
+        .store-search-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .store-search-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: .2s;
+        }
+
+        .store-search-item:hover {
+            border-color: var(--blue);
+            background: #F8FBFF;
+            transform: translateY(-2px);
+        }
+
+        .store-search-name { font-weight: 800; font-size: 14px; }
+        .store-search-description {
+            font-size: 11px;
+            color: #8292A7;
+            margin-top: 5px;
+        }
+
+        .store-search-button {
+            background: var(--light);
+            color: var(--blue);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .chart-select {
+            padding: 10px 12px;
+            border: 1px solid #DCE6F2;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            width: 100%;
+            max-width: 320px;
+            background: white;
+            color: var(--navy);
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .filter-button {
+            border: 1px solid #DCE6F2;
+            background: white;
+            color: #637891;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .filter-button.active {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+
+        .chart-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .stat-card {
+            background: #F5F9FF;
+            border-radius: 11px;
+            padding: 15px;
+        }
+
+        .stat-card span {
+            display: block;
+            color: #8292A7;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .stat-card strong { font-size: 17px; }
+
+        .alarm-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 17px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .alarm-name { font-weight: 800; margin-bottom: 6px; }
+        .alarm-detail { color: #8292A7; font-size: 12px; line-height: 1.8; }
+
+        .alarm-status {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 9px;
+            border-radius: 20px;
+            margin-top: 7px;
+        }
+
+        .status-active { background: #E7F8EF; color: var(--green); }
+        .status-inactive { background: #FFF0F0; color: #DC5555; }
+
+        .alarm-actions { display: flex; gap: 8px; }
+
+        .update-button, .delete-button {
+            border: none;
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .update-button { background: var(--light); color: var(--blue); }
+        .delete-button { background: #FFF0F0; color: #DC5555; }
+
+        .empty-message {
+            color: #8292A7;
+            text-align: center;
+            padding: 25px 10px;
+            font-size: 13px;
+        }
+
+        .error-message {
+            color: #DC5555;
+            font-size: 13px;
+            padding: 15px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 35px 15px;
+            color: #9AA8B9;
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .product-card {
+                grid-template-columns: 1fr;
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .product-image { height: 220px; }
+            .product-info h1 { font-size: 22px; }
+            .product-price { font-size: 25px; }
+            .section-box { padding: 19px; }
+            .offer-item { align-items: flex-start; }
+
+            .offer-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .chart-stats, .store-search-grid { grid-template-columns: 1fr; }
+            .chart-wrapper { height: 240px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="/" class="logo">İndip<span>.</span></a>
+    <a href="/" class="back-link">← Ana sayfaya dön</a>
+</header>
+
+<main class="container">
+
+    <section class="product-card">
+        <img id="urun-resmi" class="product-image" src="" alt="Ürün görseli">
+
+        <div class="product-info">
+            <span id="urun-kategori" class="category">Yükleniyor</span>
+            <h1 id="urun-adi">Ürün yükleniyor...</h1>
+            <p>Mağaza fiyatlarını karşılaştır, fiyat geçmişini incele ve alarm oluştur.</p>
+            <div class="product-price" id="urun-fiyati">-</div>
+            <div class="price-caption" id="fiyat-aciklama"></div>
+        </div>
+    </section>
+
+    <section class="section-box">
+        <h2>Mağaza fiyatları</h2>
+        <p class="section-subtitle">Doğrulanmış ve son kaydedilmiş mağaza teklifleri.</p>
+        <div id="teklif-listesi" class="offer-list">
+            <div class="empty-message">Mağaza fiyatları yükleniyor...</div>
+        </div>
+    </section>
+
+    <section class="section-box">
+        <h2>Diğer mağazalarda ara</h2>
+        <p class="section-subtitle">Bu ürünü farklı alışveriş sitelerinde bul.</p>
+        <div id="magaza-arama-listesi" class="store-search-grid">
+            <div class="empty-message">Mağazalar yükleniyor...</div>
+        </div>
+    </section>
+
+    <section class="section-box">
+        <h2>Fiyat alarmlarım</h2>
+        <p class="section-subtitle">Oluşturduğun alarmları görüntüleyebilir, güncelleyebilir veya silebilirsin.</p>
+        <div id="alarm-listesi" class="alarm-list">
+            <div class="empty-message">Alarmlar yükleniyor...</div>
+        </div>
+    </section>
+
+    <section class="section-box">
+        <h2>Fiyat geçmişi</h2>
+        <p class="section-subtitle">Seçtiğin mağazanın kaydedilmiş fiyat değişimlerini incele.</p>
+
+        <select id="grafik-teklif" class="chart-select" onchange="grafigiGuncelle()">
+            <option value="">Mağaza seçiliyor...</option>
+        </select>
+
+        <div class="chart-controls">
+            <button class="filter-button active" onclick="filtreSec(7, this)">7 Gün</button>
+            <button class="filter-button" onclick="filtreSec(30, this)">30 Gün</button>
+            <button class="filter-button" onclick="filtreSec(90, this)">90 Gün</button>
+            <button class="filter-button" onclick="filtreSec(365, this)">1 Yıl</button>
+            <button class="filter-button" onclick="filtreSec(0, this)">Tümü</button>
+        </div>
+
+        <div class="chart-wrapper">
+            <canvas id="fiyat-grafigi"></canvas>
+        </div>
+
+        <div id="grafik-mesaji" class="empty-message" style="display:none">
+            Seçilen tarih aralığında fiyat geçmişi bulunmuyor.
+        </div>
+
+        <div class="chart-stats">
+            <div class="stat-card">
+                <span>En düşük fiyat</span>
+                <strong id="en-dusuk">-</strong>
+            </div>
+            <div class="stat-card">
+                <span>En yüksek fiyat</span>
+                <strong id="en-yuksek">-</strong>
+            </div>
+            <div class="stat-card">
+                <span>Kayıt sayısı</span>
+                <strong id="kayit-sayisi">-</strong>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>© 2026 İndip - İndirimleri Yakala!</footer>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const urunId = params.get("id");
+
+    let urunTeklifleri = [];
+    let fiyatGrafigi = null;
+    let seciliGun = 7;
+
+    function tl(fiyat) {
+        return Number(fiyat).toLocaleString("tr-TR", {
+            style: "currency",
+            currency: "TRY",
+            maximumFractionDigits: 2
+        });
+    }
+
+    function htmlGuvenli(metin) {
+        return String(metin ?? "").replace(/[&<>"']/g, karakter => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[karakter]);
+    }
+
+    async function apiIstek(url, options = {}) {
+        const cevap = await fetch(url, options);
+
+        if (!cevap.ok) {
+            const hata = await cevap.text();
+            throw new Error(hata || `İstek başarısız: ${cevap.status}`);
+        }
+
+        if (cevap.status === 204) return null;
+
+        const metin = await cevap.text();
+        return metin ? JSON.parse(metin) : null;
+    }
+
+    function fiyatDurumu(status) {
+        if (status === "SUCCESS") {
+            return '<span class="offer-status status-success">Fiyat doğrulandı</span>';
+        }
+
+        if (status === "BLOCKED_403") {
+            return '<span class="offer-status status-blocked">Mağaza erişimi reddetti · Fiyat doğrulanamadı</span>';
+        }
+
+        if (status === "FAILED" || status === "ERROR") {
+            return '<span class="offer-status status-failed">Fiyat kontrolü başarısız</span>';
+        }
+
+        return '<span class="offer-status status-unknown">Henüz doğrulanmadı</span>';
+    }
+
+    async function magazaAramalariniGetir() {
+        const liste = document.getElementById("magaza-arama-listesi");
+
+        try {
+            const magazalar = await apiIstek(`/api/urun-ara/${urunId}`);
+
+            if (!magazalar || magazalar.length === 0) {
+                liste.innerHTML = '<div class="empty-message">Mağaza araması bulunamadı.</div>';
+                return;
+            }
+
+            liste.innerHTML = magazalar.map(magaza => {
+                let url;
+
+                try {
+                    url = new URL(magaza.searchUrl);
+                    if (!["https:", "http:"].includes(url.protocol)) return "";
+                } catch {
+                    return "";
+                }
+
+                return `
+                    <div class="store-search-item">
+                        <div>
+                            <div class="store-search-name">${htmlGuvenli(magaza.storeName)}</div>
+                            <div class="store-search-description">Ürünü mağazada ara</div>
+                        </div>
+                        <a class="store-search-button"
+                           href="${htmlGuvenli(url.href)}"
+                           target="_blank" rel="noopener noreferrer">
+                            Ürünü bul →
+                        </a>
+                    </div>
+                `;
+            }).join("");
+
+            if (!liste.innerHTML.trim()) {
+                liste.innerHTML = '<div class="empty-message">Geçerli mağaza bağlantısı bulunamadı.</div>';
+            }
+
+        } catch (hata) {
+            console.error("Mağaza aramaları yüklenemedi:", hata);
+            liste.innerHTML = '<div class="error-message">Mağaza aramaları yüklenemedi.</div>';
+        }
+    }
+
+    async function detaylariGetir() {
+        if (!urunId) {
+            document.getElementById("urun-adi").textContent = "Ürün bulunamadı";
+            return;
+        }
+
+        try {
+            const [urunler, teklifler] = await Promise.all([
+                apiIstek("/api/urunler"),
+                apiIstek(`/api/teklifler/urun/${urunId}`)
+            ]);
+
+            const urun = urunler.find(u => String(u.id) === String(urunId));
+
+            if (!urun) {
+                document.getElementById("urun-adi").textContent = "Ürün bulunamadı";
+                return;
+            }
+
+            document.getElementById("urun-adi").textContent = urun.name;
+            document.getElementById("urun-kategori").textContent = urun.category || "Genel";
+
+            const resim = document.getElementById("urun-resmi");
+            resim.src = urun.imageUrl || "https://placehold.co/400x300?text=Indip";
+            resim.onerror = () => {
+                resim.src = "https://placehold.co/400x300?text=Indip";
+            };
+
+            urunTeklifleri = teklifler || [];
+            urunTeklifleri.sort((a, b) => Number(a.price) - Number(b.price));
+
+            const dogrulanmis = urunTeklifleri.filter(
+                teklif => teklif.lastCheckStatus === "SUCCESS"
+            );
+
+            const fiyatAlani = document.getElementById("urun-fiyati");
+            const fiyatAciklama = document.getElementById("fiyat-aciklama");
+
+            if (dogrulanmis.length > 0) {
+                const enUcuz = Math.min(...dogrulanmis.map(t => Number(t.price)));
+                fiyatAlani.textContent = tl(enUcuz);
+                fiyatAciklama.textContent = "Doğrulanmış en düşük mağaza fiyatı";
+            } else {
+                fiyatAlani.textContent = tl(urun.price);
+                fiyatAciklama.textContent = "Ürün kayıt fiyatı · Henüz doğrulanmış mağaza teklifi yok";
+            }
+
+            teklifleriGoster();
+            grafikMagazalariniDoldur();
+
+            await alarmlariGetir();
+
+            if (urunTeklifleri.length > 0) {
+                await grafigiGuncelle();
+            } else {
+                document.getElementById("grafik-teklif").innerHTML =
+                    '<option value="">Henüz mağaza teklifi yok</option>';
+                grafikBilgileriniTemizle();
+            }
+
+        } catch (hata) {
+            console.error(hata);
+            document.getElementById("urun-adi").textContent = "Ürün bilgileri yüklenemedi.";
+            document.getElementById("teklif-listesi").innerHTML =
+                '<div class="error-message">Ürün bilgileri alınırken hata oluştu. Sunucunun çalıştığını kontrol et.</div>';
+        }
+    }
+
+    function teklifleriGoster() {
+        const liste = document.getElementById("teklif-listesi");
+
+        if (!urunTeklifleri.length) {
+            liste.innerHTML = '<div class="empty-message">Bu ürün için henüz mağaza teklifi bulunmuyor.</div>';
+            return;
+        }
+
+        liste.innerHTML = urunTeklifleri.map(teklif => {
+            const dogrulandi = teklif.lastCheckStatus === "SUCCESS";
+
+            return `
+                <div class="offer-item">
+                    <div>
+                        <div class="offer-store">${htmlGuvenli(teklif.store?.name || "Mağaza")}</div>
+                        <div class="offer-url">${htmlGuvenli(teklif.productUrl || "")}</div>
+                        ${fiyatDurumu(teklif.lastCheckStatus)}
+                    </div>
+
+                    <div class="offer-right">
+                        <div class="offer-price">${tl(teklif.price)}</div>
+                        ${teklif.productUrl ? `
+                            <a class="buy-button" href="${htmlGuvenli(teklif.productUrl)}"
+                               target="_blank" rel="noopener noreferrer">
+                                Mağazaya git
+                            </a>
+                        ` : ""}
+                    </div>
+
+                    ${dogrulandi ? `
+                        <div class="alarm-form">
+                            <div class="alarm-form-title">Bu mağaza için fiyat alarmı oluştur</div>
+                            <div class="alarm-inputs">
+                                <input type="number" id="hedef-${teklif.id}" min="1" step="0.01"
+                                       placeholder="Hedef fiyat (₺)">
+                                <input type="tel" id="telefon-${teklif.id}"
+                                       placeholder="05XXXXXXXXX" maxlength="11">
+                                <button class="alarm-create-button"
+                                        onclick="alarmOlustur(${teklif.id})">
+                                    Alarm oluştur
+                                </button>
+                            </div>
+                            <div class="alarm-message" id="mesaj-${teklif.id}"></div>
+                        </div>
+                    ` : ""}
+                </div>
+            `;
+        }).join("");
+    }
+
+    async function alarmOlustur(offerId) {
+        const hedefInput = document.getElementById(`hedef-${offerId}`);
+        const telefonInput = document.getElementById(`telefon-${offerId}`);
+        const mesaj = document.getElementById(`mesaj-${offerId}`);
+
+        const hedef = Number(hedefInput.value);
+        const telefon = telefonInput.value.trim();
+
+        if (!hedef || hedef <= 0) {
+            mesaj.style.color = "#DC5555";
+            mesaj.textContent = "Geçerli bir hedef fiyat gir.";
+            return;
+        }
+
+        if (!/^05\d{9}$/.test(telefon)) {
+            mesaj.style.color = "#DC5555";
+            mesaj.textContent = "Telefon numarasını 05XXXXXXXXX formatında gir.";
+            return;
+        }
+
+        try {
+            await apiIstek("/api/alarmlar", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    offerId: offerId,
+                    targetPrice: hedef,
+                    phoneNumber: telefon
+                })
+            });
+
+            mesaj.style.color = "#159957";
+            mesaj.textContent = "Fiyat alarmı başarıyla oluşturuldu!";
+            hedefInput.value = "";
+            telefonInput.value = "";
+
+            await alarmlariGetir();
+
+        } catch (hata) {
+            console.error(hata);
+            mesaj.style.color = "#DC5555";
+            mesaj.textContent = "Alarm oluşturulamadı. Bilgileri kontrol et.";
+        }
+    }
+
+    async function alarmlariGetir() {
+        const liste = document.getElementById("alarm-listesi");
+
+        try {
+            const alarmlar = await apiIstek(`/api/alarmlar/urun/${urunId}`);
+
+            if (!alarmlar || alarmlar.length === 0) {
+                liste.innerHTML = '<div class="empty-message">Bu ürün için henüz oluşturulmuş bir alarm yok.</div>';
+                return;
+            }
+
+            liste.innerHTML = alarmlar.map(alarm => `
+                <div class="alarm-item">
+                    <div>
+                        <div class="alarm-name">${htmlGuvenli(alarm.storeName || "Mağaza")}</div>
+                        <div class="alarm-detail">
+                            Son kayıtlı fiyat: ${tl(alarm.currentPrice)}<br>
+                            Hedef fiyat: ${tl(alarm.targetPrice)}<br>
+                            Telefon: ${htmlGuvenli(alarm.phoneNumber || "-")}
+                        </div>
+                        <span class="alarm-status ${alarm.active ? "status-active" : "status-inactive"}">
+                            ${alarm.active ? "Aktif" : "Pasif"}
+                        </span>
+                    </div>
+
+                    <div class="alarm-actions">
+                        <button class="update-button"
+                                onclick="alarmGuncelle(${alarm.id}, ${alarm.targetPrice})">Güncelle</button>
+                        <button class="delete-button"
+                                onclick="alarmSil(${alarm.id})">Sil</button>
+                    </div>
+                </div>
+            `).join("");
+
+        } catch (hata) {
+            console.error(hata);
+            liste.innerHTML = '<div class="error-message">Alarmlar yüklenemedi.</div>';
+        }
+    }
+
+    async function alarmGuncelle(alarmId, eskiHedef) {
+        const yeniHedef = prompt("Yeni hedef fiyatı gir:", eskiHedef);
+        if (yeniHedef === null) return;
+
+        const fiyat = Number(yeniHedef);
+
+        if (!fiyat || fiyat <= 0) {
+            alert("Geçerli bir hedef fiyat girmelisin.");
+            return;
+        }
+
+        try {
+            const telefon = prompt("Alarmın telefon numarası:");
+        if (!telefon) return;
+        await apiIstek(`/api/alarmlar/${alarmId}?targetPrice=${encodeURIComponent(fiyat)}&telefon=${encodeURIComponent(telefon.trim())}`, {
+                method: "PUT"
+            });
+
+            alert("Alarm başarıyla güncellendi.");
+            await alarmlariGetir();
+
+        } catch (hata) {
+            console.error(hata);
+            alert("Alarm güncellenemedi.");
+        }
+    }
+
+    async function alarmSil(alarmId) {
+        if (!confirm("Bu alarmı silmek istediğine emin misin?")) return;
+
+        try {
+            const telefon = prompt("Silmek için alarmın telefon numarası:");
+        if (!telefon) return;
+        await apiIstek(`/api/alarmlar/${alarmId}?telefon=${encodeURIComponent(telefon.trim())}`, {
+                method: "DELETE"
+            });
+
+            await alarmlariGetir();
+
+        } catch (hata) {
+            console.error(hata);
+            alert("Alarm silinemedi.");
+        }
+    }
+
+    function grafikMagazalariniDoldur() {
+        const secim = document.getElementById("grafik-teklif");
+
+        if (!urunTeklifleri.length) {
+            secim.innerHTML = '<option value="">Teklif bulunamadı</option>';
+            return;
+        }
+
+        secim.innerHTML = urunTeklifleri.map(teklif => `
+            <option value="${teklif.id}">
+                ${htmlGuvenli(teklif.store?.name || "Mağaza")} - ${tl(teklif.price)}
+                ${teklif.lastCheckStatus === "SUCCESS" ? "(Doğrulandı)" : "(Doğrulanmadı)"}
+            </option>
+        `).join("");
+    }
+
+    function filtreSec(gun, buton) {
+        seciliGun = gun;
+
+        document.querySelectorAll(".filter-button").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        buton.classList.add("active");
+        grafigiGuncelle();
+    }
+
+    function grafikBilgileriniTemizle() {
+        document.getElementById("en-dusuk").textContent = "-";
+        document.getElementById("en-yuksek").textContent = "-";
+        document.getElementById("kayit-sayisi").textContent = "0";
+        document.getElementById("grafik-mesaji").style.display = "block";
+
+        if (fiyatGrafigi) {
+            fiyatGrafigi.destroy();
+            fiyatGrafigi = null;
+        }
+    }
+
+    async function grafigiGuncelle() {
+        const teklifId = document.getElementById("grafik-teklif").value;
+        if (!teklifId) return;
+
+        try {
+            let gecmis = await apiIstek(
+                `/api/teklifler/${teklifId}/fiyat-gecmisi`
+            );
+
+            gecmis = gecmis || [];
+
+            let filtrelenmis = [...gecmis];
+
+            if (seciliGun > 0) {
+                const sinirTarih = new Date();
+                sinirTarih.setDate(sinirTarih.getDate() - seciliGun);
+
+                filtrelenmis = filtrelenmis.filter(kayit =>
+                    new Date(kayit.recordedAt) >= sinirTarih
+                );
+            }
+
+            filtrelenmis.sort((a, b) =>
+                new Date(a.recordedAt) - new Date(b.recordedAt)
+            );
+
+            const fiyatlar = filtrelenmis.map(kayit => Number(kayit.price));
+
+            document.getElementById("en-dusuk").textContent =
+                fiyatlar.length ? tl(Math.min(...fiyatlar)) : "-";
+
+            document.getElementById("en-yuksek").textContent =
+                fiyatlar.length ? tl(Math.max(...fiyatlar)) : "-";
+
+            document.getElementById("kayit-sayisi").textContent = fiyatlar.length;
+
+            const mesaj = document.getElementById("grafik-mesaji");
+
+            if (filtrelenmis.length === 0) {
+                grafikBilgileriniTemizle();
+                return;
+            }
+
+            mesaj.style.display = "none";
+
+            const tarihler = filtrelenmis.map(kayit => {
+                const tarih = new Date(kayit.recordedAt);
+                return tarih.toLocaleString("tr-TR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+            });
+
+            const ctx = document.getElementById("fiyat-grafigi").getContext("2d");
+
+            if (fiyatGrafigi) fiyatGrafigi.destroy();
+
+            fiyatGrafigi = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: tarihler,
+                    datasets: [{
+                        label: "Ürün fiyatı",
+                        data: fiyatlar,
+                        borderColor: "#315F7D",
+                        backgroundColor: "rgba(49,95,125,.10)",
+                        borderWidth: 3,
+                        fill: true,
+                        tension: .3,
+                        pointRadius: 5,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: "index"
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: context => tl(context.raw)
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: value =>
+                                    Number(value).toLocaleString("tr-TR") + " ₺"
+                            },
+                            grid: { color: "#EDF1F7" }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+        } catch (hata) {
+            console.error("Fiyat geçmişi yüklenemedi:", hata);
+            document.getElementById("grafik-mesaji").style.display = "block";
+            document.getElementById("grafik-mesaji").textContent =
+                "Fiyat geçmişi yüklenemedi.";
+        }
+    }
+
+    detaylariGetir();
+    magazaAramalariniGetir();
+</script>
+
+<script src="/takip.js"></script>
+</body>
+</html>

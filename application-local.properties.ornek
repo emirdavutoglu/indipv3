@@ -1,0 +1,3 @@
+spring.datasource.username=KULLANICI_ADIN
+spring.datasource.password=PAROLAN
+indip.admin-key=UZUN_RASTGELE_BIR_ANAHTAR

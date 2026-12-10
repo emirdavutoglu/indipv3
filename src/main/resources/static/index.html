@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>İndip | İndirimleri Yakala!</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        /* ÜRÜN KARTLARI */
+        #urunler {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 22px;
+            margin-top: 28px;
+        }
+
+        .product-card {
+            background: #FFFFFF;
+            border: 1px solid #E5EBF2;
+            border-radius: 18px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(20, 45, 66, 0.05);
+            transition: 0.25s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(20, 45, 66, 0.12);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .product-card h3 {
+            color: #142D42;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .product-card p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .product-card .lowest-price {
+            color: #E85D5D;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .product-card h4 {
+            color: #142D42;
+            margin-top: 8px;
+        }
+
+        .offer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #F5F8FC;
+            border-radius: 10px;
+        }
+
+        .offer-item p {
+            color: #315F7D;
+            font-weight: 700;
+        }
+
+        .offer-item a,
+        .product-detail-link {
+            color: #315F7D;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .offer-item a:hover,
+        .product-detail-link:hover {
+            color: #E85D5D;
+        }
+
+        .product-detail-link {
+            display: block;
+            margin-top: 10px;
+            padding: 12px;
+            text-align: center;
+            background: #DCE7EA;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 600px) {
+            #urunler {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <a href="/" class="logo">indip<span>.</span></a>
+
+    <input
+            type="search"
+            class="search"
+            id="arama"
+            placeholder="Ürün, marka veya fırsat ara..."
+    >
+
+    <nav class="header-actions">
+        <a href="#kategoriler">Kategoriler</a>
+        <a href="#urun-listesi">Fırsatlar</a>
+        <a href="#">Kuponlar</a>
+    </nav>
+
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="hero-content">
+
+            <span class="hero-tag">ALIŞVERİŞİN AKILLI HALİ</span>
+
+            <h1>En iyi fırsatları <br><span>İndip'te yakala!</span></h1>
+
+            <p>Ürünleri karşılaştır, indirimleri keşfet, cebinde daha çok para kalsın.</p>
+
+            <a href="#urun-listesi" class="hero-button">Fırsatları keşfet →</a>
+
+        </div>
+    </section>
+
+    <section class="home-section" id="kategoriler">
+
+        <h2>Kategorileri keşfet</h2>
+
+        <div class="categories">
+            <a href="#urun-listesi" data-category="Elektronik">Elektronik</a>
+            <a href="#urun-listesi" data-category="Telefon">Telefon</a>
+            <a href="#urun-listesi" data-category="Bilgisayar">Bilgisayar</a>
+            <a href="#urun-listesi" data-category="Moda">Moda</a>
+            <a href="#urun-listesi" data-category="Ev & Yaşam">Ev & Yaşam</a>
+            <a href="#urun-listesi" data-category="Oyun">Oyun</a>
+            <a href="#urun-listesi" data-category="Diğer">Diğer</a>
+        </div>
+
+    </section>
+
+    <section class="home-section special-section">
+
+        <h2>Gerçek indirimler</h2>
+        <p>Son 30 günün en düşük fiyatına göre doğrulanmış düşüşler.</p>
+        <div id="firsatlar">Yükleniyor...</div>
+    </section>
+
+    <section class="home-section" id="urun-listesi">
+
+        <h2 id="urun-baslik">Tüm ürünler</h2>
+
+        <div id="urunler">
+            Ürünler yükleniyor...
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <p>© 2026 İndip. Akıllı alışverişin yeni adresi.</p>
+</footer>
+
+<script>
+
+    let tumUrunler = [];
+    let gorunenUrunler = [];
+let listeTuru = 0;
+
+    // Bütün ürünleri getir
+    async function urunleriGetir() {
+
+        const alan = document.getElementById("urunler");
+
+        try {
+
+            const cevap = await fetch("/api/urunler");
+
+            if (!cevap.ok) {
+                throw new Error("Ürünler alınamadı.");
+            }
+
+            tumUrunler = await cevap.json();
+            gorunenUrunler = tumUrunler;
+
+            await urunleriListele(gorunenUrunler);
+
+        } catch (hata) {
+
+            alan.textContent = "Ürünler yüklenirken hata oluştu.";
+            console.error(hata);
+
+        }
+    }
+
+
+    // Ürünleri kart olarak ekrana yazdır
+    async function urunleriListele(urunler) {
+
+        const alan = document.getElementById("urunler");
+
+        const tur = ++listeTuru;
+    alan.innerHTML = "";
+
+        if (urunler.length === 0) {
+            alan.textContent = "Aradığın ürün bulunamadı.";
+            return;
+        }
+
+        for (const urun of urunler) {
+
+            const kart = document.createElement("div");
+            kart.className = "product-card";
+
+            if (urun.imageUrl) {
+
+                const resim = document.createElement("img");
+                resim.src = urun.imageUrl;
+                resim.alt = urun.name;
+
+                kart.appendChild(resim);
+            }
+
+            const baslik = document.createElement("h3");
+            baslik.textContent = urun.name;
+
+            const kategori = document.createElement("p");
+            kategori.textContent = urun.category || "Genel";
+
+            kart.appendChild(baslik);
+            kart.appendChild(kategori);
+
+            try {
+
+                const cevap = await fetch(
+                    `/api/teklifler/urun/${urun.id}/en-ucuz`
+                );
+
+                if (!cevap.ok) {
+                    throw new Error("Teklifler alınamadı.");
+                }
+
+                // Yalnızca doğrulanmış fiyatlar gösterilir
+                const teklifler = (await cevap.json())
+                    .filter(t => t.lastCheckStatus === "SUCCESS");
+
+                if (teklifler.length === 0) {
+
+                    const bilgi = document.createElement("p");
+                    bilgi.textContent = "Henüz doğrulanmış mağaza fiyatı yok.";
+
+                    kart.appendChild(bilgi);
+
+                } else {
+
+                    const enUcuz = document.createElement("p");
+
+                    enUcuz.className = "lowest-price";
+                    enUcuz.textContent =
+                        "En düşük fiyat: " +
+                        Number(teklifler[0].price).toLocaleString("tr-TR") +
+                        " TL";
+
+                    kart.appendChild(enUcuz);
+
+                    const magazaBaslik = document.createElement("h4");
+                    magazaBaslik.textContent = "Mağazalar";
+
+                    kart.appendChild(magazaBaslik);
+
+                    teklifler.forEach(teklif => {
+
+                        const teklifAlani = document.createElement("div");
+                        teklifAlani.className = "offer-item";
+
+                        const magaza = document.createElement("p");
+
+                        magaza.textContent =
+                            teklif.store.name + " - " +
+                            Number(teklif.price).toLocaleString("tr-TR") +
+                            " TL";
+
+                        const link = document.createElement("a");
+
+                        link.textContent = "Mağazaya Git";
+                        link.href = teklif.productUrl ||
+                            teklif.store.websiteUrl || "#";
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+
+                        teklifAlani.appendChild(magaza);
+                        teklifAlani.appendChild(link);
+
+                        kart.appendChild(teklifAlani);
+
+                    });
+
+                }
+
+            } catch (hata) {
+
+                const bilgi = document.createElement("p");
+                bilgi.textContent = "Mağaza fiyatları yüklenemedi.";
+
+                kart.appendChild(bilgi);
+                console.error(hata);
+
+            }
+
+            const detayLink = document.createElement("a");
+
+            detayLink.textContent = "Ürün detaylarını gör →";
+            detayLink.href = `/urun.html?id=${urun.id}`;
+            detayLink.className = "product-detail-link";
+
+            kart.appendChild(detayLink);
+
+            if (tur !== listeTuru) return; // yeni arama başladı
+            alan.appendChild(kart);
+
+        }
+    }
+
+
+    // Arama işlemi
+    document.getElementById("arama").addEventListener("input", function () {
+
+        const aranan = this.value.toLocaleLowerCase("tr-TR");
+
+        const filtrelenmis = gorunenUrunler.filter(urun =>
+            (urun.name || "").toLocaleLowerCase("tr-TR").includes(aranan)
+        );
+
+        urunleriListele(filtrelenmis);
+
+    });
+
+
+    // Kategori seçimi
+    document.querySelectorAll("[data-category]").forEach(link => {
+
+        link.addEventListener("click", async function () {
+
+            const kategori = this.dataset.category;
+            const alan = document.getElementById("urunler");
+            const baslik = document.getElementById("urun-baslik");
+
+            baslik.textContent = kategori + " ürünleri";
+            alan.textContent = "Ürünler yükleniyor...";
+
+            try {
+
+                const cevap = await fetch(
+                    `/api/urunler/kategori/${encodeURIComponent(kategori)}`
+                );
+
+                if (!cevap.ok) {
+                    throw new Error("Kategori ürünleri alınamadı.");
+                }
+
+                gorunenUrunler = await cevap.json();
+
+                const aranan = document.getElementById("arama").value
+                    .toLocaleLowerCase("tr-TR");
+
+                const filtrelenmis = gorunenUrunler.filter(urun =>
+                    (urun.name || "").toLocaleLowerCase("tr-TR").includes(aranan)
+                );
+
+                await urunleriListele(filtrelenmis);
+
+            } catch (hata) {
+
+                alan.textContent = "Kategori yüklenirken hata oluştu.";
+                console.error(hata);
+
+            }
+
+        });
+
+    });
+
+
+    // Sayfa açıldığında ürünleri getir
+    urunleriGetir();
+
+urunleriGetir();
+
+fetch("/api/firsatlar")
+    .then(c => c.ok ? c.json() : Promise.reject(c.status))
+    .then(liste => {
+        const alan = document.getElementById("firsatlar");
+        alan.textContent = liste.length ? "" : "Şu an doğrulanmış bir fırsat yok.";
+        liste.forEach(f => {
+            const a = document.createElement("a");
+            a.className = "product-detail-link";
+            a.href = `/urun.html?id=${f.productId}`;
+            a.textContent = `%${f.percent} · ${f.productName} · ${f.storeName}: `
+                + `${f.price.toLocaleString("tr-TR")} TL (önce ${f.oldPrice.toLocaleString("tr-TR")} TL)`;
+            alan.appendChild(a);
+        });
+    })
+    .catch(() => document.getElementById("firsatlar").textContent = "Fırsatlar yüklenemedi.");
+</script>
+
+<script src="/takip.js"></script>
+</body>
+</html>
