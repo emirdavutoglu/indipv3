@@ -1,7 +1,6 @@
 package com.sepetimce;
 
 import org.springframework.stereotype.Component;
-import java.util.Optional;
 
 @Component
 public class AmazonPriceProvider implements PriceDataProvider {
@@ -19,10 +18,7 @@ public class AmazonPriceProvider implements PriceDataProvider {
     }
 
     @Override
-    public Optional<PriceSnapshot> fetchPrice(ProductOffer offer) {
-        return reader.readPrice(offer)
-                .map(price -> new PriceSnapshot(
-                        price, offer.getProductUrl()
-                ));
+    public PriceFetchResult fetchPrice(ProductOffer offer) {
+        return reader.readPrice(offer);
     }
 }

@@ -54,30 +54,17 @@ public class PriceProviderTestController {
 
         try {
 
-            Optional<PriceSnapshot> result =
+            PriceFetchResult result =
                     provider.get().fetchPrice(offer);
 
-            if (result.isEmpty()) {
+            if (!result.isSuccess()) {
                 return new PriceTestResult(
                         offer.getId(),
                         productName,
                         storeName,
-                        "NO_PRICE",
+                        result.status().name(),
                         null,
-                        "Sayfadan fiyat bilgisi alınamadı."
-                );
-            }
-
-            double price = result.get().price();
-
-            if (!Double.isFinite(price) || price <= 0) {
-                return new PriceTestResult(
-                        offer.getId(),
-                        productName,
-                        storeName,
-                        "INVALID_PRICE",
-                        null,
-                        "Geçersiz fiyat döndürüldü."
+                        result.detail()
                 );
             }
 
@@ -86,8 +73,8 @@ public class PriceProviderTestController {
                     productName,
                     storeName,
                     "SUCCESS",
-                    price,
-                    "Fiyat başarıyla okundu."
+                    result.price(),
+                    "Fiyat okundu. Kaynak: " + result.source()
             );
 
         } catch (Exception e) {
@@ -96,21 +83,11 @@ public class PriceProviderTestController {
                     ? e.getMessage()
                     : "Bilinmeyen hata";
 
-            String status;
-
-            if (message.contains("HTTP 403")) {
-                status = "BLOCKED_403";
-            } else if (message.contains("HTTP 404")) {
-                status = "NOT_FOUND_404";
-            } else {
-                status = "ERROR";
-            }
-
             return new PriceTestResult(
                     offer.getId(),
                     productName,
                     storeName,
-                    status,
+                    PriceCheckStatus.FAILED.name(),
                     null,
                     message
             );

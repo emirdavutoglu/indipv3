@@ -182,6 +182,15 @@
 
     </section>
 
+    <section class="home-section" id="ios-uygulama">
+        <h2>İndip iOS uygulaması geliyor</h2>
+        <p style="color: var(--gray); font-size: 14px; max-width: 560px;">
+            Fiyat alarmlarınızı anında bildirim olarak alabileceğiniz iPhone ve iPad
+            uygulamamız üzerinde çalışıyoruz. Bildirimler yalnızca iOS uygulamasında
+            yer alacak; web sitesinde bildirim merkezi bulunmayacak.
+        </p>
+    </section>
+
 </main>
 
 <footer class="footer">
@@ -410,8 +419,6 @@ let listeTuru = 0;
 
     // Sayfa açıldığında ürünleri getir
     urunleriGetir();
-
-urunleriGetir();
 
 fetch("/api/firsatlar")
     .then(c => c.ok ? c.json() : Promise.reject(c.status))

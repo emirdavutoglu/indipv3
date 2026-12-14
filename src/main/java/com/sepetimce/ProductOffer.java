@@ -11,6 +11,8 @@ public class ProductOffer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Son doğrulanmış fiyat. Yalnızca SUCCESS durumunda güncellenir;
+    // başarısız kontrollerde eski değer korunur.
     private double price;
 
     private String productUrl;

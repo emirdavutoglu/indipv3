@@ -20,6 +20,10 @@ public class PriceAlert {
     @Column(nullable = false)
     private String phoneNumber;
 
+    // SMS yalnızca kullanıcı açıkça onaylarsa gönderilir (ücretli kanal)
+    @Column(nullable = false)
+    private boolean smsConsent = false;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     private LocalDateTime triggeredAt;
@@ -32,9 +36,15 @@ public class PriceAlert {
     }
 
     public PriceAlert(double targetPrice, ProductOffer offer, String phoneNumber) {
+        this(targetPrice, offer, phoneNumber, false);
+    }
+
+    public PriceAlert(double targetPrice, ProductOffer offer, String phoneNumber,
+                      boolean smsConsent) {
         this.targetPrice = targetPrice;
         this.offer = offer;
         this.phoneNumber = phoneNumber;
+        this.smsConsent = smsConsent;
         this.active = true;
         this.createdAt = LocalDateTime.now();
     }
@@ -53,6 +63,14 @@ public class PriceAlert {
 
     public String getPhoneNumber() {
         return phoneNumber;
+    }
+
+    public boolean isSmsConsent() {
+        return smsConsent;
+    }
+
+    public void setSmsConsent(boolean smsConsent) {
+        this.smsConsent = smsConsent;
     }
 
     public LocalDateTime getCreatedAt() {

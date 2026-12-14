@@ -31,6 +31,16 @@ public class PriceHistoryService {
             return lastHistory.get();
         }
 
+        // Aynı fiyat son 1 saat içinde zaten kaydedildiyse tekrar yazma
+        if (lastHistory.isPresent()
+                && Double.compare(
+                lastHistory.get().getPrice(),
+                offer.getPrice()) == 0
+                && lastHistory.get().getRecordedAt()
+                        .isAfter(java.time.LocalDateTime.now().minusHours(1))) {
+            return lastHistory.get();
+        }
+
         PriceHistory history = new PriceHistory(
                 offer.getPrice(),
                 offer
@@ -47,7 +57,8 @@ public class PriceHistoryService {
                 .map(history -> new PriceHistoryResponse(
                         history.getId(),
                         history.getPrice(),
-                        history.getRecordedAt()
+                        history.getRecordedAt(),
+                        history.isVerified()
                 ))
                 .toList();
     }

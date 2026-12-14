@@ -937,6 +937,12 @@
 
             gecmis = gecmis || [];
 
+            // Yalnızca doğrulanmış fiyatlar grafikte gösterilir
+            const dogrulanmis = gecmis.filter(k => k.verified === true);
+            if (dogrulanmis.length > 0) {
+                gecmis = dogrulanmis;
+            }
+
             let filtrelenmis = [...gecmis];
 
             if (seciliGun > 0) {

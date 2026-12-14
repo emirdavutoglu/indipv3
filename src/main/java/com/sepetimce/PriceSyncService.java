@@ -76,27 +76,30 @@ public class PriceSyncService {
                     continue;
                 }
 
-                Optional<PriceSnapshot> result =
+                PriceFetchResult result =
                         provider.get().fetchPrice(offer);
 
-                if (result.isEmpty()) {
+                // Başarısızlıkta eski fiyat korunur; yalnızca durum güncellenir
+                if (!result.isSuccess()) {
 
-                    offer.setLastCheckStatus("FAILED");
+                    offer.setLastCheckStatus(result.status().name());
                     offer.setLastCheckedAt(LocalDateTime.now());
                     offerRepository.save(offer);
 
                     failed++;
 
-                    System.out.println("Fiyat bulunamadı: " + storeName);
+                    System.out.println("Fiyat alınamadı ["
+                            + result.status() + "]: " + storeName
+                            + " | " + result.detail());
                     continue;
                 }
 
-                PriceSnapshot snapshot = result.get();
-                double newPrice = snapshot.price();
+                double newPrice = result.price();
 
                 if (!Double.isFinite(newPrice) || newPrice <= 0) {
 
-                    offer.setLastCheckStatus("FAILED");
+                    offer.setLastCheckStatus(
+                            PriceCheckStatus.SUSPICIOUS_PRICE.name());
                     offer.setLastCheckedAt(LocalDateTime.now());
                     offerRepository.save(offer);
 
@@ -109,9 +112,9 @@ public class PriceSyncService {
 
                 offer.setPrice(newPrice);
 
-                if (snapshot.productUrl() != null
-                        && !snapshot.productUrl().isBlank()) {
-                    offer.setProductUrl(snapshot.productUrl());
+                if (result.productUrl() != null
+                        && !result.productUrl().isBlank()) {
+                    offer.setProductUrl(result.productUrl());
                 }
 
                 offer.setLastCheckStatus("SUCCESS");
@@ -145,11 +148,7 @@ public class PriceSyncService {
                         ? e.getMessage()
                         : "Bilinmeyen hata";
 
-                if (message.contains("HTTP 403")) {
-                    offer.setLastCheckStatus("BLOCKED_403");
-                } else {
-                    offer.setLastCheckStatus("FAILED");
-                }
+                offer.setLastCheckStatus(PriceCheckStatus.FAILED.name());
 
                 offer.setLastCheckedAt(LocalDateTime.now());
                 offerRepository.save(offer);
