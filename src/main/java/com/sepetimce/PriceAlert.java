@@ -17,7 +17,8 @@ public class PriceAlert {
     @Column(nullable = false)
     private boolean active = true;
 
-    @Column(nullable = false)
+    // Yeni mimaride telefonlu alarm yok; alan eski kayıtlar için korunuyor.
+    @Column(nullable = true)
     private String phoneNumber;
 
     // SMS yalnızca kullanıcı açıkça onaylarsa gönderilir (ücretli kanal)

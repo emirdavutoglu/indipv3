@@ -156,6 +156,19 @@
         }
 
         .offer-store { font-weight: 800; font-size: 15px; }
+
+        .en-ucuz-badge {
+            display: inline-block;
+            background: var(--coral);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 20px;
+            margin-left: 8px;
+            vertical-align: middle;
+            letter-spacing: .3px;
+        }
         .offer-url {
             color: #8292A7;
             font-size: 12px;
@@ -212,55 +225,6 @@
         }
 
         .buy-button:hover { background: var(--navy); }
-
-        .alarm-form {
-            background: #F5F9FF;
-            border: 1px solid #E1EDFC;
-            border-radius: 12px;
-            padding: 15px;
-            margin-top: 14px;
-            width: 100%;
-        }
-
-        .alarm-form-title {
-            font-size: 13px;
-            font-weight: 800;
-            margin-bottom: 10px;
-        }
-
-        .alarm-inputs {
-            display: flex;
-            gap: 9px;
-            flex-wrap: wrap;
-        }
-
-        .alarm-inputs input {
-            flex: 1;
-            min-width: 150px;
-            padding: 11px;
-            border: 1px solid #DCE5F0;
-            border-radius: 8px;
-            outline: none;
-            background: white;
-        }
-
-        .alarm-inputs input:focus { border-color: var(--blue); }
-
-        .alarm-create-button {
-            background: var(--coral);
-            color: white;
-            border: none;
-            padding: 11px 17px;
-            border-radius: 8px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .alarm-message {
-            font-size: 12px;
-            margin-top: 9px;
-            font-weight: 700;
-        }
 
         .store-search-grid {
             display: grid;
@@ -392,17 +356,65 @@
 
         .alarm-actions { display: flex; gap: 8px; }
 
-        .update-button, .delete-button {
+        .delete-button {
             border: none;
             padding: 9px 13px;
             border-radius: 8px;
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
+            background: #FFF0F0;
+            color: #DC5555;
         }
 
-        .update-button { background: var(--light); color: var(--blue); }
-        .delete-button { background: #FFF0F0; color: #DC5555; }
+        .fav-kutu { margin-top: 18px; }
+
+        .fav-button {
+            display: inline-block;
+            background: white;
+            color: var(--blue);
+            border: 1px solid var(--blue);
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .fav-button:hover { background: var(--light); }
+
+        .fav-button.aktif {
+            background: var(--coral);
+            border-color: var(--coral);
+            color: white;
+        }
+
+        .fav-button:disabled { opacity: .6; cursor: default; }
+
+        .fav-mesaj {
+            font-size: 12px;
+            margin-top: 9px;
+            font-weight: 700;
+            min-height: 1em;
+        }
+
+        .fav-hedef-satir {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            align-items: center;
+        }
+
+        .fav-hedef-satir input {
+            flex: 1;
+            min-width: 150px;
+            padding: 11px;
+            border: 1px solid #DCE5F0;
+            border-radius: 8px;
+            outline: none;
+            background: white;
+        }
 
         .empty-message {
             color: #8292A7;
@@ -486,10 +498,10 @@
     </section>
 
     <section class="section-box">
-        <h2>Fiyat alarmlarım</h2>
-        <p class="section-subtitle">Oluşturduğun alarmları görüntüleyebilir, güncelleyebilir veya silebilirsin.</p>
+        <h2>Hedef fiyatlarım</h2>
+        <p class="section-subtitle">Ürün sayfasındaki hedef fiyatlarını buradan takip edebilirsin. Bildirimler yalnızca İndip uygulamasına gönderilir.</p>
         <div id="alarm-listesi" class="alarm-list">
-            <div class="empty-message">Alarmlar yükleniyor...</div>
+            <div class="empty-message">Hedef fiyatlar yükleniyor...</div>
         </div>
     </section>
 
@@ -715,13 +727,21 @@
             return;
         }
 
+        const dogrulanmisFiyatlar = urunTeklifleri
+            .filter(t => t.lastCheckStatus === "SUCCESS")
+            .map(t => Number(t.price));
+        const enUcuzFiyat = dogrulanmisFiyatlar.length
+            ? Math.min(...dogrulanmisFiyatlar) : null;
+
         liste.innerHTML = urunTeklifleri.map(teklif => {
             const dogrulandi = teklif.lastCheckStatus === "SUCCESS";
+            const enUcuz = enUcuzFiyat !== null && dogrulandi
+                && Number(teklif.price) === enUcuzFiyat;
 
             return `
                 <div class="offer-item">
                     <div>
-                        <div class="offer-store">${htmlGuvenli(teklif.store?.name || "Mağaza")}</div>
+                        <div class="offer-store">${htmlGuvenli(teklif.store?.name || "Mağaza")}${enUcuz ? ' <span class="en-ucuz-badge">EN UCUZ</span>' : ''}</div>
                         <div class="offer-url">${htmlGuvenli(teklif.productUrl || "")}</div>
                         ${fiyatDurumu(teklif.lastCheckStatus)}
                     </div>
@@ -736,154 +756,71 @@
                         ` : ""}
                     </div>
 
-                    ${dogrulandi ? `
-                        <div class="alarm-form">
-                            <div class="alarm-form-title">Bu mağaza için fiyat alarmı oluştur</div>
-                            <div class="alarm-inputs">
-                                <input type="number" id="hedef-${teklif.id}" min="1" step="0.01"
-                                       placeholder="Hedef fiyat (₺)">
-                                <input type="tel" id="telefon-${teklif.id}"
-                                       placeholder="05XXXXXXXXX" maxlength="11">
-                                <button class="alarm-create-button"
-                                        onclick="alarmOlustur(${teklif.id})">
-                                    Alarm oluştur
-                                </button>
-                            </div>
-                            <div class="alarm-message" id="mesaj-${teklif.id}"></div>
-                        </div>
-                    ` : ""}
                 </div>
             `;
         }).join("");
-    }
-
-    async function alarmOlustur(offerId) {
-        const hedefInput = document.getElementById(`hedef-${offerId}`);
-        const telefonInput = document.getElementById(`telefon-${offerId}`);
-        const mesaj = document.getElementById(`mesaj-${offerId}`);
-
-        const hedef = Number(hedefInput.value);
-        const telefon = telefonInput.value.trim();
-
-        if (!hedef || hedef <= 0) {
-            mesaj.style.color = "#DC5555";
-            mesaj.textContent = "Geçerli bir hedef fiyat gir.";
-            return;
-        }
-
-        if (!/^05\d{9}$/.test(telefon)) {
-            mesaj.style.color = "#DC5555";
-            mesaj.textContent = "Telefon numarasını 05XXXXXXXXX formatında gir.";
-            return;
-        }
-
-        try {
-            await apiIstek("/api/alarmlar", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    offerId: offerId,
-                    targetPrice: hedef,
-                    phoneNumber: telefon
-                })
-            });
-
-            mesaj.style.color = "#159957";
-            mesaj.textContent = "Fiyat alarmı başarıyla oluşturuldu!";
-            hedefInput.value = "";
-            telefonInput.value = "";
-
-            await alarmlariGetir();
-
-        } catch (hata) {
-            console.error(hata);
-            mesaj.style.color = "#DC5555";
-            mesaj.textContent = "Alarm oluşturulamadı. Bilgileri kontrol et.";
-        }
     }
 
     async function alarmlariGetir() {
         const liste = document.getElementById("alarm-listesi");
 
         try {
-            const alarmlar = await apiIstek(`/api/alarmlar/urun/${urunId}`);
+            // Hedef fiyatlar favori kayıtlarından gelir (telefon yok)
+            const sahip = localStorage.getItem("indip.sahip") || "";
+            const favoriler = await apiIstek(
+                `/api/favoriler?sahip=${encodeURIComponent(sahip)}`);
 
-            if (!alarmlar || alarmlar.length === 0) {
-                liste.innerHTML = '<div class="empty-message">Bu ürün için henüz oluşturulmuş bir alarm yok.</div>';
+            const hedefler = (favoriler || []).filter(f => f.targetPrice != null);
+
+            if (!hedefler.length) {
+                liste.innerHTML = '<div class="empty-message">Bu ürün için henüz hedef fiyat belirlenmemiş.</div>';
                 return;
             }
 
-            liste.innerHTML = alarmlar.map(alarm => `
+            liste.innerHTML = hedefler.map(fav => `
                 <div class="alarm-item">
                     <div>
-                        <div class="alarm-name">${htmlGuvenli(alarm.storeName || "Mağaza")}</div>
+                        <div class="alarm-name">Hedef fiyat: ${tl(fav.targetPrice)}</div>
                         <div class="alarm-detail">
-                            Son kayıtlı fiyat: ${tl(alarm.currentPrice)}<br>
-                            Hedef fiyat: ${tl(alarm.targetPrice)}<br>
-                            Telefon: ${htmlGuvenli(alarm.phoneNumber || "-")}
+                            Ürün ID: ${fav.productId}<br>
+                            Kayıt: ${new Date(fav.createdAt).toLocaleDateString("tr-TR")}
                         </div>
-                        <span class="alarm-status ${alarm.active ? "status-active" : "status-inactive"}">
-                            ${alarm.active ? "Aktif" : "Pasif"}
-                        </span>
+                        <span class="alarm-status status-active">Aktif</span>
                     </div>
 
                     <div class="alarm-actions">
-                        <button class="update-button"
-                                onclick="alarmGuncelle(${alarm.id}, ${alarm.targetPrice})">Güncelle</button>
                         <button class="delete-button"
-                                onclick="alarmSil(${alarm.id})">Sil</button>
+                                onclick="hedefSil(${fav.productId})">Kaldır</button>
                     </div>
                 </div>
             `).join("");
 
         } catch (hata) {
             console.error(hata);
-            liste.innerHTML = '<div class="error-message">Alarmlar yüklenemedi.</div>';
+            liste.innerHTML = '<div class="error-message">Hedef fiyatlar yüklenemedi.</div>';
         }
     }
 
-    async function alarmGuncelle(alarmId, eskiHedef) {
-        const yeniHedef = prompt("Yeni hedef fiyatı gir:", eskiHedef);
-        if (yeniHedef === null) return;
-
-        const fiyat = Number(yeniHedef);
-
-        if (!fiyat || fiyat <= 0) {
-            alert("Geçerli bir hedef fiyat girmelisin.");
-            return;
-        }
+    async function hedefSil(productId) {
+        if (!confirm("Bu hedef fiyatı kaldırmak istediğine emin misin?")) return;
 
         try {
-            const telefon = prompt("Alarmın telefon numarası:");
-        if (!telefon) return;
-        await apiIstek(`/api/alarmlar/${alarmId}?targetPrice=${encodeURIComponent(fiyat)}&telefon=${encodeURIComponent(telefon.trim())}`, {
-                method: "PUT"
-            });
-
-            alert("Alarm başarıyla güncellendi.");
-            await alarmlariGetir();
-
-        } catch (hata) {
-            console.error(hata);
-            alert("Alarm güncellenemedi.");
-        }
-    }
-
-    async function alarmSil(alarmId) {
-        if (!confirm("Bu alarmı silmek istediğine emin misin?")) return;
-
-        try {
-            const telefon = prompt("Silmek için alarmın telefon numarası:");
-        if (!telefon) return;
-        await apiIstek(`/api/alarmlar/${alarmId}?telefon=${encodeURIComponent(telefon.trim())}`, {
-                method: "DELETE"
+            const sahip = localStorage.getItem("indip.sahip") || "";
+            await apiIstek("/api/favoriler", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    sahip: sahip,
+                    productId: Number(productId),
+                    targetPrice: 0
+                })
             });
 
             await alarmlariGetir();
 
         } catch (hata) {
             console.error(hata);
-            alert("Alarm silinemedi.");
+            alert("Hedef fiyat kaldırılamadı.");
         }
     }
 

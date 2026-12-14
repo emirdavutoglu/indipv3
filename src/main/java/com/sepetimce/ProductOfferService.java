@@ -49,7 +49,9 @@ public class ProductOfferService {
     @Transactional
     public ProductOffer addOffer(ProductOfferRequest request) {
 
-        if (request.getPrice() == null || request.getPrice() <= 0) {
+        if (request.getPrice() == null
+                || !Double.isFinite(request.getPrice())
+                || request.getPrice() <= 0) {
             throw new IllegalArgumentException(
                     "Geçerli bir fiyat girilmelidir");
         }
@@ -133,7 +135,9 @@ public class ProductOfferService {
             Long offerId,
             PriceUpdateRequest request) {
 
-        if (request.getPrice() == null || request.getPrice() <= 0) {
+        if (request.getPrice() == null
+                || !Double.isFinite(request.getPrice())
+                || request.getPrice() <= 0) {
             throw new IllegalArgumentException(
                     "Geçerli bir fiyat girilmelidir");
         }

@@ -12,6 +12,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.net.SocketTimeoutException;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -78,7 +79,7 @@ public class ProductPagePriceReader {
 
         Document document;
         try {
-            document = fetchDocument(url);
+            document = fetchDocument(url, offer.getStore().getDomain());
         } catch (Exception e) {
             return classifyFetchError(e, url);
         }
@@ -155,34 +156,65 @@ public class ProductPagePriceReader {
 
     // ---------- HTTP ----------
 
-    private Document fetchDocument(String url) throws Exception {
-        Connection.Response response = Jsoup.connect(url)
-                .userAgent("Mozilla/5.0 (compatible; IndipBot/1.0; +https://indip.local)")
-                .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-                .header("Accept-Language", "tr-TR,tr;q=0.9,en-US;q=0.8")
-                .timeout(20000)
-                .followRedirects(true)
-                .ignoreHttpErrors(true)
-                .execute();
+    // Yönlendirmeler otomatik takip edilmez; her hedef StoreUrls ile
+    // yeniden doğrulanır. İç IP/localhost'a giden yönlendirmeler reddedilir.
+    private Document fetchDocument(String url, String domain) throws Exception {
+        String current = url;
 
-        int status = response.statusCode();
-        log.debug("HTTP {} - {}", status, response.url());
+        for (int redirect = 0; redirect <= 3; redirect++) {
+            // DNS rebinding azaltımı: hedef adres genel IP'lere çözülmeli
+            if (!StoreUrls.resolvesToPublicAddresses(current)) {
+                throw new HttpStatusFailure(0);
+            }
 
-        if (status == 403) {
-            throw new HttpStatusFailure(403);
-        }
-        if (status == 404) {
-            throw new HttpStatusFailure(404);
-        }
-        if (status != 200) {
-            throw new HttpStatusFailure(status);
+            Connection.Response response = Jsoup.connect(current)
+                    .userAgent("Mozilla/5.0 (compatible; IndipBot/1.0; +https://indip.local)")
+                    .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+                    .header("Accept-Language", "tr-TR,tr;q=0.9,en-US;q=0.8")
+                    .timeout(20000)
+                    .followRedirects(false)
+                    .maxBodySize(5_000_000)
+                    .ignoreHttpErrors(true)
+                    .execute();
+
+            int status = response.statusCode();
+            log.debug("HTTP {} - {}", status, response.url());
+
+            if (status >= 300 && status < 400) {
+                String location = response.header("Location");
+                if (location == null || location.isBlank()) {
+                    throw new HttpStatusFailure(status);
+                }
+                current = URI.create(current).resolve(location).toString();
+                if (!StoreUrls.belongsTo(current, domain)) {
+                    throw new HttpStatusFailure(0);
+                }
+                continue;
+            }
+
+            if (status == 403) {
+                throw new HttpStatusFailure(403);
+            }
+            if (status == 404) {
+                throw new HttpStatusFailure(404);
+            }
+            if (status != 200) {
+                throw new HttpStatusFailure(status);
+            }
+
+            return Jsoup.parse(response.body(), response.url().toString());
         }
 
-        return Jsoup.parse(response.body(), response.url().toString());
+        throw new HttpStatusFailure(0);
     }
 
     private PriceFetchResult classifyFetchError(Exception e, String url) {
         if (e instanceof HttpStatusFailure http) {
+            if (http.status == 0) {
+                return PriceFetchResult.failure(
+                        PriceCheckStatus.HTML_ERROR,
+                        "Güvenlik: yönlendirme reddedildi veya çok fazla yönlendirme.");
+            }
             if (http.status == 403) {
                 return PriceFetchResult.failure(
                         PriceCheckStatus.BLOCKED_403,

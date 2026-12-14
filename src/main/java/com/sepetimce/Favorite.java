@@ -23,6 +23,10 @@ public class Favorite {
     @Column(name = "product_id", nullable = false)
     private Long productId;
 
+    // Hedef fiyat (opsiyonel); web ve iOS aynı veriyi kullanır.
+    // null = hedef yok.
+    private Double targetPrice;
+
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -44,6 +48,14 @@ public class Favorite {
 
     public Long getProductId() {
         return productId;
+    }
+
+    public Double getTargetPrice() {
+        return targetPrice;
+    }
+
+    public void setTargetPrice(Double targetPrice) {
+        this.targetPrice = targetPrice;
     }
 
     public LocalDateTime getCreatedAt() {

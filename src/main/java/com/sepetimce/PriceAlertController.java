@@ -35,12 +35,13 @@ public class PriceAlertController {
     }
 
     @GetMapping("/urun/{productId}")
-    public List<PriceAlertResponse> getProductAlerts(
+    public List<PriceAlertPublicResponse> getProductAlerts(
             @PathVariable Long productId) {
 
+        // Telefon numarası herkese açık listede asla dönmez
         return alertService.getProductAlerts(productId)
                 .stream()
-                .map(PriceAlertResponse::from)
+                .map(PriceAlertPublicResponse::from)
                 .toList();
     }
 

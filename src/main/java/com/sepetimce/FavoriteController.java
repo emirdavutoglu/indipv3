@@ -20,13 +20,16 @@ public class FavoriteController {
         this.repository = repository;
     }
 
-    public record FavoriteRequest(String sahip, Long productId) {}
+    // targetPrice: null = değişiklik yok, 0 = hedefi temizle, >0 = hedefi ayarla
+    public record FavoriteRequest(String sahip, Long productId,
+                                  Double targetPrice) {}
 
     public record FavoriteResponse(Long id, Long productId,
+                                   Double targetPrice,
                                    LocalDateTime createdAt) {
         static FavoriteResponse from(Favorite f) {
             return new FavoriteResponse(f.getId(), f.getProductId(),
-                    f.getCreatedAt());
+                    f.getTargetPrice(), f.getCreatedAt());
         }
     }
 
@@ -40,12 +43,26 @@ public class FavoriteController {
     public FavoriteResponse add(@RequestBody FavoriteRequest request) {
         validate(request);
 
-        return repository
+        Favorite favorite = repository
                 .findByOwnerKeyAndProductId(request.sahip(), request.productId())
-                .map(FavoriteResponse::from)
-                .orElseGet(() -> FavoriteResponse.from(
-                        repository.save(new Favorite(
-                                request.sahip(), request.productId()))));
+                .orElseGet(() -> new Favorite(
+                        request.sahip(), request.productId()));
+
+        uygulaHedef(favorite, request.targetPrice());
+
+        return FavoriteResponse.from(repository.save(favorite));
+    }
+
+    // null = dokunma, <=0 = temizle, >0 = ayarla
+    private void uygulaHedef(Favorite favorite, Double targetPrice) {
+        if (targetPrice == null) {
+            return;
+        }
+        if (targetPrice <= 0) {
+            favorite.setTargetPrice(null);
+        } else {
+            favorite.setTargetPrice(targetPrice);
+        }
     }
 
     @DeleteMapping
@@ -62,6 +79,12 @@ public class FavoriteController {
         if (request.productId() == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "productId gerekli.");
+        }
+        if (request.targetPrice() != null
+                && (request.targetPrice().isNaN()
+                    || request.targetPrice().isInfinite())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Geçersiz hedef fiyat.");
         }
     }
 }

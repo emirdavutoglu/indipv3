@@ -104,6 +104,19 @@
             border-radius: 10px;
         }
 
+        #firsatlar .deal-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .deal-percent {
+            color: #E85D5D;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
         @media (max-width: 600px) {
             #urunler {
                 grid-template-columns: 1fr;
@@ -127,8 +140,8 @@
 
     <nav class="header-actions">
         <a href="#kategoriler">Kategoriler</a>
+        <a href="#favoriler">Favoriler</a>
         <a href="#urun-listesi">Fırsatlar</a>
-        <a href="#">Kuponlar</a>
     </nav>
 
 </header>
@@ -154,6 +167,7 @@
         <h2>Kategorileri keşfet</h2>
 
         <div class="categories">
+            <a href="#urun-listesi" data-category="Tümü">Tümü</a>
             <a href="#urun-listesi" data-category="Elektronik">Elektronik</a>
             <a href="#urun-listesi" data-category="Telefon">Telefon</a>
             <a href="#urun-listesi" data-category="Bilgisayar">Bilgisayar</a>
@@ -170,6 +184,16 @@
         <h2>Gerçek indirimler</h2>
         <p>Son 30 günün en düşük fiyatına göre doğrulanmış düşüşler.</p>
         <div id="firsatlar">Yükleniyor...</div>
+    </section>
+
+    <section class="home-section" id="favoriler">
+
+        <h2>Favorilerim</h2>
+
+        <div id="favori-listesi">
+            <p>Favoriler yükleniyor...</p>
+        </div>
+
     </section>
 
     <section class="home-section" id="urun-listesi">
@@ -343,6 +367,10 @@ let listeTuru = 0;
 
             }
 
+            if (window.favoriButonuEkle) {
+                favoriButonuEkle(kart, urun.id);
+            }
+
             const detayLink = document.createElement("a");
 
             detayLink.textContent = "Ürün detaylarını gör →";
@@ -381,6 +409,22 @@ let listeTuru = 0;
             const alan = document.getElementById("urunler");
             const baslik = document.getElementById("urun-baslik");
 
+            seciliKategori = kategori === "Tümü" ? null : kategori;
+            firsatlariGetir();
+
+            const aranan = document.getElementById("arama").value
+                .toLocaleLowerCase("tr-TR");
+
+            if (kategori === "Tümü") {
+                baslik.textContent = "Tüm ürünler";
+                gorunenUrunler = tumUrunler;
+                const filtrelenmis = gorunenUrunler.filter(urun =>
+                    (urun.name || "").toLocaleLowerCase("tr-TR").includes(aranan)
+                );
+                await urunleriListele(filtrelenmis);
+                return;
+            }
+
             baslik.textContent = kategori + " ürünleri";
             alan.textContent = "Ürünler yükleniyor...";
 
@@ -395,9 +439,6 @@ let listeTuru = 0;
                 }
 
                 gorunenUrunler = await cevap.json();
-
-                const aranan = document.getElementById("arama").value
-                    .toLocaleLowerCase("tr-TR");
 
                 const filtrelenmis = gorunenUrunler.filter(urun =>
                     (urun.name || "").toLocaleLowerCase("tr-TR").includes(aranan)
@@ -420,21 +461,46 @@ let listeTuru = 0;
     // Sayfa açıldığında ürünleri getir
     urunleriGetir();
 
-fetch("/api/firsatlar")
-    .then(c => c.ok ? c.json() : Promise.reject(c.status))
-    .then(liste => {
+    let seciliKategori = null;
+
+    // Fırsatları API'den getir; seçili kategori varsa filtrele
+    function firsatlariGetir() {
         const alan = document.getElementById("firsatlar");
-        alan.textContent = liste.length ? "" : "Şu an doğrulanmış bir fırsat yok.";
-        liste.forEach(f => {
-            const a = document.createElement("a");
-            a.className = "product-detail-link";
-            a.href = `/urun.html?id=${f.productId}`;
-            a.textContent = `%${f.percent} · ${f.productName} · ${f.storeName}: `
-                + `${f.price.toLocaleString("tr-TR")} TL (önce ${f.oldPrice.toLocaleString("tr-TR")} TL)`;
-            alan.appendChild(a);
-        });
-    })
-    .catch(() => document.getElementById("firsatlar").textContent = "Fırsatlar yüklenemedi.");
+        alan.textContent = "Yükleniyor...";
+
+        const url = "/api/firsatlar" + (seciliKategori
+            ? "?kategori=" + encodeURIComponent(seciliKategori)
+            : "");
+
+        fetch(url)
+            .then(c => c.ok ? c.json() : Promise.reject(c.status))
+            .then(liste => {
+                alan.textContent = liste.length
+                    ? "" : "Şu an doğrulanmış bir fırsat yok.";
+                liste.forEach(f => {
+                    const a = document.createElement("a");
+                    a.className = "product-detail-link deal-link";
+                    a.href = `/urun.html?id=${f.productId}`;
+
+                    const yuzde = document.createElement("span");
+                    yuzde.className = "deal-percent";
+                    yuzde.textContent = `%${f.percent}`;
+                    a.appendChild(yuzde);
+
+                    a.appendChild(document.createTextNode(
+                        ` ${f.productName} · ${f.storeName}: `
+                        + `${f.price.toLocaleString("tr-TR")} TL `
+                        + `(önce ${f.oldPrice.toLocaleString("tr-TR")} TL)`
+                    ));
+                    alan.appendChild(a);
+                });
+            })
+            .catch(() => {
+                alan.textContent = "Fırsatlar yüklenemedi.";
+            });
+    }
+
+    firsatlariGetir();
 </script>
 
 <script src="/takip.js"></script>

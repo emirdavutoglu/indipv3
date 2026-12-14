@@ -7,9 +7,24 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 @Service
 public class PriceAlertService {
+
+    // Türkiye cep telefonu formatı: 05XXXXXXXXX
+    private static final Pattern PHONE_PATTERN =
+            Pattern.compile("^05\\d{9}$");
+
+    // Telefon başına saatlik alarm oluşturma sınırı (bellek içi,
+    // veritabanı gerektirmez; uygulama yeniden başlarsa sıfırlanır)
+    private static final int MAX_ALERTS_PER_PHONE_PER_HOUR = 10;
+    private static final long HOUR_MILLIS = 3_600_000L;
+
+    private final Map<String, long[]> alarmPenceresi =
+            new ConcurrentHashMap<>();
 
     private final PriceAlertRepository alertRepository;
     private final ProductOfferRepository offerRepository;
@@ -44,6 +59,16 @@ public class PriceAlertService {
             );
         }
 
+        String phone = phoneNumber.trim();
+        if (!PHONE_PATTERN.matcher(phone).matches()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Telefon numarası 05XXXXXXXXX formatında olmalıdır."
+            );
+        }
+
+        checkRateLimit(phone);
+
         ProductOffer offer = offerRepository.findById(offerId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -53,10 +78,31 @@ public class PriceAlertService {
         PriceAlert alert = new PriceAlert(
                 targetPrice,
                 offer,
-                phoneNumber
+                phone
         );
 
         return alertRepository.save(alert);
+    }
+
+    // Telefon başına saatlik kota: pencere [saat, adet] olarak tutulur.
+    private void checkRateLimit(String phone) {
+        // Aşırı sayıda farklı numara belleği şişirmesin
+        if (alarmPenceresi.size() > 50_000) {
+            alarmPenceresi.clear();
+        }
+
+        long saat = System.currentTimeMillis() / HOUR_MILLIS;
+        long[] pencere = alarmPenceresi.compute(phone, (k, v) ->
+                (v == null || v[0] != saat)
+                        ? new long[]{saat, 1}
+                        : new long[]{saat, v[1] + 1});
+
+        if (pencere[1] > MAX_ALERTS_PER_PHONE_PER_HOUR) {
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "Çok fazla alarm isteği. Lütfen daha sonra tekrar deneyin."
+            );
+        }
     }
 
     public List<PriceAlert> getAllAlerts() {
@@ -151,8 +197,8 @@ public class PriceAlertService {
                                 + offer.getProduct().getName()
                                 + " | Hedef: "
                                 + alert.getTargetPrice()
-                                + " | Telefon: "
-                                + alert.getPhoneNumber()
+                                + " | Alarm ID: "
+                                + savedAlert.getId()
                 );
             }
         }

@@ -344,6 +344,67 @@ main {
 }
 
 /* =====================================
+   FAVORİLER
+===================================== */
+
+.fav-kutu {
+    margin-top: 14px;
+}
+
+.fav-button {
+    display: inline-block;
+    background: var(--white);
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-family: inherit;
+}
+
+.fav-button:hover {
+    background: var(--light-blue);
+}
+
+.fav-button.aktif {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: var(--white);
+}
+
+.fav-button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.fav-mesaj {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 8px;
+    color: var(--gray);
+    min-height: 1em;
+}
+
+#favori-listesi .fav-satir {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+#favori-listesi .fav-satir .product-detail-link {
+    flex: 1;
+    margin-top: 0;
+}
+
+#favori-listesi .fav-satir .fav-button {
+    white-space: nowrap;
+}
+
+/* =====================================
    ALT BİLGİ
 ===================================== */
 
