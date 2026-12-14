@@ -79,4 +79,34 @@ final class StoreUrls {
             return false;
         }
     }
+
+    // Trendyol ürün sayfaları query/fragment olmadan da çalışır; takip
+    // parametreleri (boutiqueId, merchantId vb.) kaldırılır. Diğer mağazalar
+    // için URL'ye dokunulmaz. Dönen URL her zaman belongsTo ile doğrulanır.
+    static String normalizeProductUrl(String url, String domain) {
+        if (url == null || domain == null) {
+            return null;
+        }
+        if (!"trendyol.com".equals(domain)) {
+            return url;
+        }
+        try {
+            URI uri = URI.create(url.trim());
+            String candidate = url.trim();
+            if (uri.getRawQuery() != null || uri.getRawFragment() != null) {
+                URI clean = new URI(
+                        uri.getScheme(),
+                        uri.getUserInfo(),
+                        uri.getHost(),
+                        uri.getPort(),
+                        uri.getPath(),
+                        null,
+                        null);
+                candidate = clean.toString();
+            }
+            return belongsTo(candidate, domain) ? candidate : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

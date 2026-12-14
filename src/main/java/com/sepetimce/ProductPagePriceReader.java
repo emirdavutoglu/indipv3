@@ -4,6 +4,7 @@ import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.jsoup.UnsupportedMimeTypeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -70,8 +71,10 @@ public class ProductPagePriceReader {
         }
 
         String url = offer.getProductUrl();
+        String domain = offer.getStore().getDomain();
+        String fetchUrl = StoreUrls.normalizeProductUrl(url, domain);
 
-        if (!StoreUrls.belongsTo(url, offer.getStore().getDomain())) {
+        if (fetchUrl == null || !StoreUrls.belongsTo(fetchUrl, domain)) {
             return PriceFetchResult.failure(
                     PriceCheckStatus.NOT_FOUND,
                     "URL mağaza alan adıyla eşleşmiyor: " + url);
@@ -79,9 +82,9 @@ public class ProductPagePriceReader {
 
         Document document;
         try {
-            document = fetchDocument(url, offer.getStore().getDomain());
+            document = fetchDocument(fetchUrl, domain);
         } catch (Exception e) {
-            return classifyFetchError(e, url);
+            return classifyFetchError(e, fetchUrl);
         }
 
         if (document == null) {
@@ -91,7 +94,7 @@ public class ProductPagePriceReader {
 
         // 1) JSON-LD adayları topla ve filtrele
         List<PriceCandidate> candidates = collectJsonLdCandidates(document);
-        log.debug("{} JSON-LD aday sayısı: {}", url, candidates.size());
+        log.debug("{} JSON-LD aday sayısı: {}", fetchUrl, candidates.size());
 
         String trackedName = offer.getProduct() != null
                 ? offer.getProduct().getName() : null;
@@ -103,13 +106,13 @@ public class ProductPagePriceReader {
         for (PriceCandidate c : candidates) {
             if (!isCurrencyAccepted(c.currency())) {
                 sawCurrencyReject = true;
-                log.debug("Para birimi reddedildi: {} ({})", c.currency(), url);
+                log.debug("Para birimi reddedildi: {} ({})", c.currency(), fetchUrl);
                 continue;
             }
             if (!nameMatches(trackedName, c.name())) {
                 sawMismatch = true;
                 log.debug("Ürün adı eşleşmedi: '{}' vs '{}' ({})",
-                        c.name(), trackedName, url);
+                        c.name(), trackedName, fetchUrl);
                 continue;
             }
             matched.add(c);
@@ -129,14 +132,14 @@ public class ProductPagePriceReader {
             }
 
             return validateAndReturn(
-                    matched.get(0).price(), url, SOURCE_JSON_LD, offer);
+                    matched.get(0).price(), fetchUrl, SOURCE_JSON_LD, offer);
         }
 
         // 2) Meta etiket yedeği
         Optional<Double> metaPrice = findMetaPrice(document);
         if (metaPrice.isPresent()) {
             return validateAndReturn(
-                    metaPrice.get(), url, SOURCE_META, offer);
+                    metaPrice.get(), fetchUrl, SOURCE_META, offer);
         }
 
         // 3) Hiçbir kaynakta fiyat yok
@@ -156,6 +159,17 @@ public class ProductPagePriceReader {
 
     // ---------- HTTP ----------
 
+    private Connection newConnection(String url) {
+        return Jsoup.connect(url)
+                .userAgent("Mozilla/5.0 (compatible; IndipBot/1.0; +https://indip.local)")
+                .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+                .header("Accept-Language", "tr-TR,tr;q=0.9,en-US;q=0.8")
+                .timeout(20000)
+                .followRedirects(false)
+                .maxBodySize(5_000_000)
+                .ignoreHttpErrors(true);
+    }
+
     // Yönlendirmeler otomatik takip edilmez; her hedef StoreUrls ile
     // yeniden doğrulanır. İç IP/localhost'a giden yönlendirmeler reddedilir.
     private Document fetchDocument(String url, String domain) throws Exception {
@@ -167,15 +181,12 @@ public class ProductPagePriceReader {
                 throw new HttpStatusFailure(0);
             }
 
-            Connection.Response response = Jsoup.connect(current)
-                    .userAgent("Mozilla/5.0 (compatible; IndipBot/1.0; +https://indip.local)")
-                    .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-                    .header("Accept-Language", "tr-TR,tr;q=0.9,en-US;q=0.8")
-                    .timeout(20000)
-                    .followRedirects(false)
-                    .maxBodySize(5_000_000)
-                    .ignoreHttpErrors(true)
-                    .execute();
+            Connection.Response response;
+            try {
+                response = newConnection(current).execute();
+            } catch (UnsupportedMimeTypeException e) {
+                response = newConnection(current).ignoreContentType(true).execute();
+            }
 
             int status = response.statusCode();
             log.debug("HTTP {} - {}", status, response.url());

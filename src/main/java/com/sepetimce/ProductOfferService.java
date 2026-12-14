@@ -86,6 +86,7 @@ public class ProductOfferService {
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "Mağaza bulunamadı"));
 
         checkUrl(request.getProductUrl(), store);
+        String productUrl = normalizeUrl(request.getProductUrl(), store);
 
         List<ProductOffer> existingOffers =
                 productOfferRepository.findByProduct_Id(product.getId());
@@ -96,9 +97,8 @@ public class ProductOfferService {
 
                 existing.setPrice(request.getPrice());
 
-                if (request.getProductUrl() != null
-                        && !request.getProductUrl().isBlank()) {
-                    existing.setProductUrl(request.getProductUrl());
+                if (productUrl != null && !productUrl.isBlank()) {
+                    existing.setProductUrl(productUrl);
                 }
 
                 existing.setLastCheckedAt(null);
@@ -115,7 +115,7 @@ public class ProductOfferService {
 
         ProductOffer offer = new ProductOffer(
                 request.getPrice(),
-                request.getProductUrl(),
+                productUrl,
                 product,
                 store
         );
@@ -147,11 +147,11 @@ public class ProductOfferService {
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "Teklif bulunamadı"));
 
         checkUrl(request.getProductUrl(), offer.getStore());
+        String productUrl = normalizeUrl(request.getProductUrl(), offer.getStore());
         offer.setPrice(request.getPrice());
 
-        if (request.getProductUrl() != null
-                && !request.getProductUrl().isBlank()) {
-            offer.setProductUrl(request.getProductUrl());
+        if (productUrl != null && !productUrl.isBlank()) {
+            offer.setProductUrl(productUrl);
         }
 
         offer.setLastCheckedAt(null);
@@ -163,6 +163,18 @@ public class ProductOfferService {
         priceHistoryService.recordPrice(updatedOffer);
 
         return updatedOffer;
+    }
+
+    private String normalizeUrl(String url, Store store) {
+        if (url == null || url.isBlank()) {
+            return url;
+        }
+        String normalized = StoreUrls.normalizeProductUrl(url, store.getDomain());
+        if (normalized == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Ürün linki mağazanın alan adına ait olmalı.");
+        }
+        return normalized;
     }
 
     private void checkUrl(String url, Store store) {
